@@ -14,6 +14,8 @@ pub fn build(b: *std.Build) !void {
         .name = "ScryptKyddy",
         .root_module = exe_mod,
     });
+    exe.use_llvm = false;
+    exe.use_lld = false;
 
     const toml = b.dependency("toml", .{
         .target = target,

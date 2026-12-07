@@ -33,7 +33,8 @@ pub fn install(io: std.Io, allocator: std.mem.Allocator, argv: []const [:0]const
     // universal_scrypt_symlink_directory -> SCRYPTKYDDY_BIN
     //
     // ensure that universal_scrypt_symlink_directory (SCRYPTKYDDY_BIN) path is in $PATH for it to be callable symlinks
-    const env_res = EnvironmentLoader.loadEnvironmentVariables(env);
+    const env_res = EnvironmentLoader.loadEnvironmentVariables(env, io, allocator);
+    defer env_res.freeSelf();
     if (!env_res.isComplete()) {
         std.log.err(
             \\Necessary environment variables not defined. Please check the following:

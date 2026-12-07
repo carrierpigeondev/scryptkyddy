@@ -6,7 +6,8 @@ const EnvironmentLoader = @import("common/environment_loader.zig");
 // ...
 // downsizes the cast of actors on your system .--.
 pub fn downsize_cast(io: std.Io, alloc: std.mem.Allocator, env: *std.process.Environ.Map) !void {
-    const env_res = EnvironmentLoader.loadEnvironmentVariables(env);
+    const env_res = EnvironmentLoader.loadEnvironmentVariables(env, io, alloc);
+    defer env_res.freeSelf();
 
     var actors_map = ActorsMapping.init(env_res.actor_directory, io, alloc) catch |err| {
         std.log.err("Could not create actors mapping due to error: {}", .{err});

@@ -11,7 +11,8 @@ const EnvironmentLoader = @import("common/environment_loader.zig");
 /// added or removed; therefore its has been determined (i have determined) to (inefficiently and unoptimizedly) make
 /// a tree of catalogues here
 pub fn recatalogue(io: std.Io, alloc: std.mem.Allocator, env: *std.process.Environ.Map, exec_name: []const u8) !void {
-    const env_res = EnvironmentLoader.loadEnvironmentVariables(env);
+    const env_res = EnvironmentLoader.loadEnvironmentVariables(env, io, alloc);
+    defer env_res.freeSelf();
 
     var catalogue = Catalogue.init(alloc, io);
     defer catalogue.deinit();

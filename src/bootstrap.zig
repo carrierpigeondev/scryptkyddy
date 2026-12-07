@@ -4,13 +4,7 @@ const builtin = @import("builtin");
 const EnvironmentLoader = @import("common/environment_loader.zig");
 
 fn per_os_setenv(alloc: std.mem.Allocator, io: std.Io, file: std.Io.File, key: []const u8, val: []const u8) !void {
-    if (builtin.os.tag == .windows) {
-        _ = try std.process.run(alloc, io, .{
-            .argv = &.{
-                "setx", key, val
-            },
-        });
-    } else if (builtin.os.tag == .linux or builtin.os.tag == .freebsd) { // could work with other *bsd; untested
+    if (builtin.os.tag == .linux or builtin.os.tag == .freebsd) { // could work with other *bsd; untested
         const append_string = try std.fmt.allocPrint(alloc, "export {s}=\"{s}\"\n", .{
             key, val,
         });
@@ -46,12 +40,8 @@ fn ask_set_env(io: std.Io, alloc: std.mem.Allocator, env_res: EnvironmentLoader.
 
         file = try std.Io.Dir.cwd().openFile(io, profile_path, .{ .mode = .write_only });
     } else {
-        std.log.info(
-            \\Platform not Linux or FreedBSD;
-            \\If you are not on Windows, these steps may not work for you.
-                ,
-            .{}
-        );
+        std.log.info("Windows cannot use environment variables for configuration. You must create a .skenv file in the format KEY=VALUE separated by newlines.", .{});
+        return;
     }
 
     if (env_res.actor_directory.len == 0) {
@@ -85,7 +75,8 @@ pub fn bootstrap(io: std.Io, alloc: std.mem.Allocator, env: *std.process.Environ
     //// STEP 1)
     // check for the necessary environment variables
     // if they do not exist, walk the user through creation
-    const env_res = EnvironmentLoader.loadEnvironmentVariables(env);
+    const env_res = EnvironmentLoader.loadEnvironmentVariables(env, io, alloc);
+    defer env_res.freeSelf();
     std.log.info(
         \\ScryptKyddy uses some important environment variables for its configuration, rather than using a dedicated
         \\configuration file. As such, the following environment variables must be set (along with a reminder of their
@@ -101,6 +92,8 @@ pub fn bootstrap(io: std.Io, alloc: std.mem.Allocator, env: *std.process.Environ
     
     if (!env_res.isComplete()) {
         try ask_set_env(io, alloc, env_res);
+        std.log.info("Open a new terminal and run bootstrap again. Environment variables should be detected. If not, create a .skenv file in your cwd defining the values in KEY=VALUE format, separated by newlines", .{});
+        return;
     }
 
     //// STEP 2)

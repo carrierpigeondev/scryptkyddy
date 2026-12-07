@@ -14,3 +14,5 @@ docgen_tmp/
 .env.bash
 /zig-pkg/
 **/zig-pkg/
+
+.skenv
