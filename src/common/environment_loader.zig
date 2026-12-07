@@ -16,7 +16,16 @@ pub const EnvironmentVariableResult = struct {
     }
 };
 
-pub fn loadEnvironmentVariables(env: *std.process.Environ.Map) EnvironmentVariableResult {
+pub fn loadEnvironmentVariables(env: *std.process.Environ.Map, io: std.Io) EnvironmentVariableResult {
+    const skenv = std.Io.Dir.cwd().openFile(io, ".skenv", .{}) orelse null;
+    if (skenv) |f| {
+
+    } else {
+        return loadEnvironmentVariablesFromEnv(env);
+    }
+}
+
+pub fn loadEnvironmentVariablesFromEnv(env: *std.process.Environ.Map) EnvironmentVariableResult {
     return .{
         .actor_directory = env.get("SCRYPTKYDDY_ACTORS") orelse "",
         .catalogue_directory = env.get("SCRYPTKYDDY_LOCALCATALOGUES") orelse "",
@@ -25,3 +34,10 @@ pub fn loadEnvironmentVariables(env: *std.process.Environ.Map) EnvironmentVariab
     };
 }
 
+// offer a more robust alternative to environment variables; but keep interchangeable with the other function so the
+// usages do not need to differ too much. pretend to fetch the environment variables but actually fetch them from a
+// secret file called .skenv
+pub fn loadEnvironmentVariablesFromSkenvFile(file: std.Io.File) EnvironmentVariableResult {
+    // TODO: WILL NOT COMPILE BECAUSE DOES NOT RETURN;
+    // TODO: read from the file and construct what must happen
+}

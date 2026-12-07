@@ -29,10 +29,10 @@ fn ask_set_env(io: std.Io, alloc: std.mem.Allocator, env_res: EnvironmentLoader.
     std.log.info("Do you want to set your environment variables interactively? [Y/n]", .{});
     var buf: [1024]u8 = undefined;
     var stdin = std.Io.File.reader(.stdin(), io, &buf);
-    const opt = (try stdin.interface.takeDelimiter('\n')) orelse "";
-
+    const user_input = (try stdin.interface.takeDelimiter('\n')) orelse "";
+    const opt = user_input[0]; // meant to bypass platform specific break characters without doing an expensive check
     // makes no sense to lowercase and waste instructions; just check not or & return
-    if (!(std.mem.eql(u8, opt, "y") or std.mem.eql(u8, opt, "Y"))) {
+    if (!('y' == opt or 'Y' == opt)) {
         return;
     }
 
