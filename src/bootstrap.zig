@@ -137,6 +137,15 @@ pub fn bootstrap(io: std.Io, alloc: std.mem.Allocator, env: *std.process.Environ
             \\    [[scrypts.roles]]
             \\        role = "install"
             \\        actor = "single-file-write-actor"
+            \\[[scrypts]]
+            \\    id = "outpost-catalogue"
+            \\    source = "https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/master/external/outpost-catalogue.toml"
+            \\    [[scrypts.roles]]
+            \\        role = "fetch"
+            \\        actor = "http-actor"
+            \\    [[scrypts.roles]]
+            \\        role = "install"
+            \\        actor = "single-file-write-actor"
         ,
         .sub_path = "00_default_catalogue.toml"
     });
